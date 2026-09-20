@@ -514,7 +514,6 @@ function setupTypingEffect() {
     const phrases = [
         '\uD83D\uDE80 New arrivals added every week',
         '\u2713 All devices verified & in-stock',
-        '\uD83D\uDD12 Secure checkout guaranteed',
         '\uD83D\uDCE6 Fast delivery nationwide',
         '\u2605 Rated 4.9 / 5 by our customers',
     ];
