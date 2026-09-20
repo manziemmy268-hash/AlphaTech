@@ -10,6 +10,7 @@ const rateLimit = require('express-rate-limit');
 const { v4: uuidv4 } = require('uuid');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
+const axios = require('axios');
 
 const db = require('./db');
 
@@ -385,6 +386,35 @@ app.post('/api/auth/refresh', authenticateToken, async (req, res) => {
 // ============================================
 // PASSWORD RESET
 // ============================================
+
+// Deliver the reset link via the Resend REST API (no SDK needed). Returns
+// true when the email was handed off successfully, false when no provider is
+// configured or the send failed. When false, the route falls back to logging
+// the link (and, outside production, returning it to the caller as devLink).
+async function sendResetEmail(email, resetLink) {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) return false;
+    const from = process.env.RESEND_FROM_EMAIL || 'AlphaTech <onboarding@resend.dev>';
+    try {
+        await axios.post('https://api.resend.com/emails', {
+            from,
+            to: [email],
+            subject: 'Reset your AlphaTech password',
+            html: `<p>Hi,</p>
+<p>We received a request to reset your AlphaTech password. Click the link below to choose a new one:</p>
+<p><a href="${resetLink}">${resetLink}</a></p>
+<p>This link expires in 1 hour. If you didn't request this, you can safely ignore this email.</p>`,
+        }, {
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            timeout: 10000,
+        });
+        return true;
+    } catch (err) {
+        console.error('[EMAIL] Failed to send reset email:', err?.response?.data || err.message);
+        return false;
+    }
+}
+
 app.post('/api/forgot-password', async (req, res) => {
     const { email } = req.body;
     if (!email || !EMAIL_RE.test(email)) {
@@ -403,8 +433,24 @@ app.post('/api/forgot-password', async (req, res) => {
     await db.run("INSERT INTO password_resets (user_email, token, expires_at) VALUES ($1, $2, $3)",
         [email.toLowerCase().trim(), token, expiresAt]);
 
-    const resetLink = `${req.protocol}://${req.get('host')}/reset-password.html?token=${token}`;
-    console.log(`[EMAIL] Password reset requested for: ${email}`);
+    // Point at the FRONTEND origin, not the API host, so the link resolves.
+    // Default to the request host (covers same-origin dev setups).
+    const frontendOrigin = process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')}`;
+    const resetLink = `${frontendOrigin}/reset-password.html?token=${token}`;
+
+    const sent = await sendResetEmail(email.toLowerCase().trim(), resetLink);
+    if (!sent) {
+        console.log(`[EMAIL] Password reset requested for: ${email} -> ${resetLink}`);
+        if (!isProduction) {
+            // Dev convenience: expose the link to the page so the flow can be
+            // tested end-to-end without a configured email provider.
+            return res.json({
+                success: true,
+                message: 'If this email is registered, a password reset link will be sent.',
+                devLink: resetLink,
+            });
+        }
+    }
 
     res.json({ success: true, message: 'If this email is registered, a password reset link will be sent.' });
 });

@@ -21,6 +21,15 @@ services:
         value: https://alphatech-1y7.pages.dev
       - key: MOMO_SUBSCRIPTION_KEY
         value: your-momo-key-here
+      - key: FRONTEND_URL
+        value: https://alphatech-1y7.pages.dev
+      # Resend email delivery. Set RESEND_API_KEY in Render Dashboard →
+      # Environment once you have a key (https://resend.com). Without a key,
+      # reset links are logged to the server console instead of emailed.
+      - key: RESEND_API_KEY
+        sync: false   # Set this manually in Render Dashboard → Environment
+      - key: RESEND_FROM_EMAIL
+        value: AlphaTech <onboarding@resend.dev>
       - key: PORT
         value: 10000
       # Supabase Postgres connection string. Set this in Render Dashboard →
