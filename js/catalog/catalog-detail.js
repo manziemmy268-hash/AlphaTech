@@ -131,6 +131,9 @@
                     grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--secondary-color)">No related products found.</p>';
                 } else {
                     grid.innerHTML = products.map(p => CatalogUI.card(p, { lazy: true })).join('');
+                    // Cards are inserted with the `reveal` class (opacity: 0).
+                    // Register them with the scroll observer or they stay invisible.
+                    if (typeof setupScrollAnimations === 'function') setupScrollAnimations();
                 }
             }
         } catch (err) {
@@ -165,6 +168,7 @@ document.addEventListener('click', function (e) {
                 grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--secondary-color)">No related products found.</p>';
             } else {
                 grid.innerHTML = products.map(p => CatalogUI.card(p, { lazy: true })).join('');
+                if (typeof setupScrollAnimations === 'function') setupScrollAnimations();
             }
         })
         .catch(function () {

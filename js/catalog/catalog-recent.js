@@ -27,6 +27,9 @@ const CatalogRecent = {
                     ${items.map(p => CatalogUI.card(p, { lazy: true })).join('')}
                 </div>
             </div>`;
+        // Cards carry the `reveal` class (opacity: 0) — register them with the
+        // scroll observer or the recently viewed section stays invisible.
+        if (typeof setupScrollAnimations === 'function') setupScrollAnimations();
     },
 
     clear() {
