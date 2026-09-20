@@ -325,6 +325,16 @@ function setupMobileNav() {
         mobileOverlay.addEventListener('click', (e) => {
             if (e.target === mobileOverlay) toggleMobileNav();
         });
+
+        // Delegate clicks inside the panel: only handle the logout action.
+        // (Inline onclick handlers are unreliable under CSP / strict browsers.)
+        mobilePanel.addEventListener('click', (e) => {
+            const logoutLink = e.target.closest('[data-mobile-logout]');
+            if (!logoutLink) return;
+            e.preventDefault();
+            toggleMobileNav();
+            Auth.logout();
+        });
     }
 
     // Keep mobile auth synced with desktop auth
@@ -340,7 +350,7 @@ function setupMobileNav() {
                 ${user.role === 'admin' ? '<a href="admin.html" class="mobile-nav-link"><i class="fas fa-cog"></i> Dashboard</a>' : ''}
                 <a href="orders.html" class="mobile-nav-link"><i class="fas fa-box"></i> My Orders</a>
                 <a href="settings.html" class="mobile-nav-link"><i class="fas fa-user-cog"></i> Settings</a>
-                <a href="#" class="mobile-nav-link" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                <a href="#" class="mobile-nav-link mobile-logout" data-mobile-logout><i class="fas fa-sign-out-alt"></i> Logout</a>
             `;
         } else {
             mobileAuth.innerHTML = `

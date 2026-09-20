@@ -136,7 +136,38 @@
         } catch (err) {
             console.error('Failed to load related products:', err);
             const grid = document.getElementById('related-grid');
-            if (grid) grid.innerHTML = '';
+            // Don't silently drop the section — show a retry so transient
+            // failures (rate limit / network) can recover in-place.
+            if (grid) {
+                grid.innerHTML = `
+                    <div style="grid-column:1/-1;text-align:center;padding:2rem 1rem">
+                        <p style="color:var(--secondary-color);margin-bottom:1rem">Related products failed to load.</p>
+                        <button class="btn btn-primary" data-related-retry="${productId}">Retry</button>
+                    </div>`;
+            }
         }
     }
 }
+
+// Retry handler for the related-products grid (delegated so it survives re-renders).
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('[data-related-retry]');
+    if (!btn) return;
+    const id = btn.getAttribute('data-related-retry');
+    const wrapper = btn.closest('#related-products');
+    const grid = wrapper && wrapper.querySelector('#related-grid');
+    if (!grid) return;
+    grid.innerHTML = CatalogUI.skeleton(4);
+    CatalogAPI.getRelated(id)
+        .then(function (data) {
+            const products = data?.products || data || [];
+            if (products.length === 0) {
+                grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--secondary-color)">No related products found.</p>';
+            } else {
+                grid.innerHTML = products.map(p => CatalogUI.card(p, { lazy: true })).join('');
+            }
+        })
+        .catch(function () {
+            grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--secondary-color)">Still couldn\'t load related products. Try refreshing the page.</p>';
+        });
+});

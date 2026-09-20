@@ -431,12 +431,13 @@ button {
     margin-bottom: 1.5rem;
 }
 
-/* Footer */
+/* Footer — dark surface in both themes so it always stands out clearly */
 footer {
     padding: 4rem 0 2rem;
-    background: linear-gradient(180deg, rgba(255,255,255,0.9), rgba(245,247,251,0.92));
+    background: linear-gradient(180deg, #1c1c1f, #131316);
     margin-top: 6rem;
-    border-top: 1px solid rgba(17, 24, 39, 0.08);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    color: #f5f5f7;
 }
 
 .footer-content {
@@ -449,6 +450,7 @@ footer {
 .footer-section h4 {
     margin-bottom: 1rem;
     font-size: 1rem;
+    color: #f5f5f7;
 }
 
 .footer-section ul li {
@@ -456,7 +458,7 @@ footer {
 }
 
 .footer-section ul li a {
-    color: var(--secondary-color);
+    color: #a1a1a6;
     font-size: 0.9rem;
 }
 
@@ -467,8 +469,8 @@ footer {
 .footer-bottom {
     text-align: center;
     padding-top: 2rem;
-    border-top: 1px solid rgba(17, 24, 39, 0.08);
-    color: var(--muted-color);
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    color: #8e8e93;
     font-size: 0.85rem;
 }
 
@@ -700,6 +702,22 @@ footer {
     border-radius: 12px;
     font-size: 0.95rem;
     color: var(--text-color);
+    text-decoration: none;
+}
+
+.mobile-nav-link:hover {
+    background: rgba(0, 113, 227, 0.08);
+    color: var(--primary-color);
+}
+
+.mobile-nav-link.mobile-logout {
+    color: #ff3b30;
+    font-weight: 600;
+}
+
+.mobile-nav-link.mobile-logout:hover {
+    background: rgba(255, 59, 48, 0.1);
+    color: #ff3b30;
 }
 
 /* Back to Top */

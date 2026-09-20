@@ -15,13 +15,19 @@ const CatalogAPI = {
 
         const promise = this._request(url, options, 0);
         this._pending.set(cacheKey, promise);
-        const result = await promise;
-        this._pending.delete(cacheKey);
+        try {
+            const result = await promise;
 
-        if (options.cache !== false && result) {
-            CatalogCache.set(cacheKey, result, options.ttl || 300000);
+            if (options.cache !== false && result) {
+                CatalogCache.set(cacheKey, result, options.ttl || 300000);
+            }
+            return result;
+        } finally {
+            // ALWAYS drop the in-flight promise — even on failure — so a
+            // transient error (429/500/network) is retried next time instead
+            // of being permanently cached as a rejected promise.
+            this._pending.delete(cacheKey);
         }
-        return result;
     },
 
     async _request(url, options, attempt) {

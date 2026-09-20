@@ -4,7 +4,7 @@
         <div class="footer-content">
             <div class="footer-section">
                 <h4>AlphaTech</h4>
-                <p style="color: var(--secondary-color); font-size: 0.9rem;">The premium destination for the latest
+                <p style="color: #a1a1a6; font-size: 0.9rem;">The premium destination for the latest
                     mobile technology. Quality guaranteed.</p>
             </div>
             <div class="footer-section">
