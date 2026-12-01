@@ -25,7 +25,7 @@
             </div>
         </div>
         <div class="footer-bottom">
-            &copy; <span id="site-year"></span> AlphaTech Store. All rights reserved.
+            &copy; <span id="site-year">2026</span> AlphaTech Store. All rights reserved.
         </div>
     </div>
 </footer>

@@ -1,7 +1,10 @@
 ﻿document.addEventListener('DOMContentLoaded', () => {
     if (!Auth.isLoggedIn()) {
-        window.location.href = 'login.html';
-        return;
+        const guestCart = JSON.parse(localStorage.getItem('alphatech_guest_cart') || '[]');
+        if (guestCart.length === 0) {
+            window.location.href = 'products.html';
+            return;
+        }
     }
     loadOrderSummary();
     setupForm();
@@ -12,16 +15,34 @@ async function loadOrderSummary() {
     itemsContainer.innerHTML = '<div class="loading-state"><i class="fas fa-spinner fa-spin"></i><p>Calculating your order...</p></div>';
 
     try {
-        const res = await fetch(`${API_URL}/cart`, {
-            headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
-        });
-        if (res.status === 401 || res.status === 403) {
-            Auth.handleAuthFailure('Session expired. Please log in again.');
-            return;
+        let cart = [];
+        if (!Auth.isLoggedIn()) {
+            const guestItems = JSON.parse(localStorage.getItem('alphatech_guest_cart') || '[]');
+            const fetches = guestItems.map(async (item) => {
+                const res = await fetch(`${API_URL}/products/${item.product_id}`);
+                if (!res.ok) return null;
+                const p = await res.json();
+                return {
+                    id: p.id,
+                    name: p.name,
+                    price: p.price,
+                    quantity: item.quantity
+                };
+            });
+            const resolved = await Promise.all(fetches);
+            cart = resolved.filter(Boolean);
+        } else {
+            const res = await fetch(`${API_URL}/cart`, {
+                headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+            });
+            if (res.status === 401 || res.status === 403) {
+                Auth.handleAuthFailure('Session expired. Please log in again.');
+                return;
+            }
+            cart = await readJsonResponse(res, 'Unable to load checkout summary');
         }
-        const cart = await readJsonResponse(res, 'Unable to load checkout summary');
         
-        if (cart.length === 0) {
+        if (!cart || cart.length === 0) {
             window.location.href = 'products.html';
             return;
         }
@@ -75,6 +96,11 @@ function setupForm() {
 }
 
 async function processCheckout() {
+    if (!Auth.isLoggedIn()) {
+        showToast('Please sign in or create an account to finalize your order.');
+        setTimeout(() => { window.location.href = 'login.html?returnUrl=checkout.html'; }, 1000);
+        return;
+    }
     const btn = document.getElementById('place-order-btn');
     const formInputs = document.querySelectorAll('#checkout-form input');
     const paymentBaseUrl = window.APP_API_URL || window.location.origin;

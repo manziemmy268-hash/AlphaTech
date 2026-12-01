@@ -14,7 +14,6 @@
     <link rel="dns-prefetch" href="https://alphatech-hu3y.onrender.com">
     <link rel="preconnect" href="https://alphatech-hu3y.onrender.com">
     <script src="js/auth.js"></script>
-    <script>Auth.requireAuth();</script>
     <style>
         .checkout-layout {
             display: grid;
@@ -228,7 +227,6 @@
             <ul class="nav-links">
                 <li><a href="index.html">Home</a></li>
                 <li><a href="products.html">Store</a></li>
-                <li><a href="admin.html">Admin</a></li>
                 <li id="nav-auth-links"></li>
             </ul>
         </div>
@@ -239,6 +237,19 @@
 
         <form id="checkout-form" class="checkout-layout">
             <div class="checkout-form-container">
+                <div id="guest-auth-notice" style="background: rgba(0, 113, 227, 0.08); border: 1px solid rgba(0, 113, 227, 0.2); border-radius: 14px; padding: 1.2rem; margin-bottom: 2rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+                    <div>
+                        <strong style="color: var(--primary-color); display: block; margin-bottom: 0.25rem;"><i class="fas fa-shield-alt"></i> Secure Checkout</strong>
+                        <span style="font-size: 0.9rem; color: var(--secondary-color);">Already have an account? Sign in for saved shipping details.</span>
+                    </div>
+                    <a href="login.html?returnUrl=checkout.html" class="btn btn-secondary" style="padding: 0.5rem 1.2rem; font-size: 0.9rem;">Sign In</a>
+                </div>
+                <script>
+                    if (typeof Auth !== 'undefined' && Auth.isLoggedIn()) {
+                        const notice = document.getElementById('guest-auth-notice');
+                        if (notice) notice.style.display = 'none';
+                    }
+                </script>
                 <div class="form-section">
                     <h2>Shipping Address</h2>
                     <div class="form-row">
@@ -308,6 +319,10 @@
                 <button type="submit" class="btn btn-primary" id="place-order-btn" style="width: 100%; margin-top: 2rem; padding: 1.2rem; font-size: 1.1rem;">
                     Place Order - <span id="btn-total">$0.00</span>
                 </button>
+                <div style="text-align: center; margin-top: 1rem; font-size: 0.85rem; color: var(--secondary-color); display: flex; align-items: center; justify-content: center; gap: 0.5rem;">
+                    <i class="fas fa-lock" style="color: #34c759;"></i>
+                    <span>256-Bit SSL Encrypted &bull; 1-Year Warranty &bull; Free Shipping</span>
+                </div>
             </aside>
         </form>
     </main>

@@ -95,32 +95,7 @@ async function fetchProductById(id) {
 }
 
 // Update cart counter in the navbar
-async function updateCartCount() {
-    const countElement = document.getElementById('cart-count');
-    if (!countElement) return;
 
-    if (!Auth.isLoggedIn()) {
-        countElement.textContent = '0';
-        return;
-    }
-
-    try {
-        const res = await fetch(`${API_URL}/cart`, {
-            headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
-        });
-        if (res.status === 401 || res.status === 403) {
-            Auth.clearSession();
-            countElement.textContent = '0';
-            return;
-        }
-        const cart = await readJsonResponse(res, 'Unable to load cart count');
-        const totalItems = Array.isArray(cart) ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
-        countElement.textContent = totalItems;
-    } catch (err) {
-        console.error('Failed to update cart count:', err);
-        countElement.textContent = '0';
-    }
-}
 
 // Global search setup (press enter to go to products page with search query)
 function setupSearch() {
@@ -155,16 +130,68 @@ function handleProductImageError(img) {
     img.classList.add('image-fallback');
 }
 
+// Guest cart helpers
+function getGuestCart() {
+    try {
+        return JSON.parse(localStorage.getItem('alphatech_guest_cart') || '[]');
+    } catch {
+        return [];
+    }
+}
+
+function saveGuestCart(items) {
+    localStorage.setItem('alphatech_guest_cart', JSON.stringify(items));
+}
+
 // Cart management shared functions
-// Returns { success: true } on success, or { success: false, message } on failure.
-async function addToCart(productId, quantity) {
+async function updateCartCount() {
+    const countElement = document.getElementById('cart-count');
+    if (!countElement) return;
+
     if (!Auth.isLoggedIn()) {
-        showToast('Please login to add items to cart.');
-        setTimeout(() => window.location.href = 'login.html', 1500);
-        return { success: false, message: 'Please login to add items to cart.' };
+        const guestCart = getGuestCart();
+        const totalItems = guestCart.reduce((sum, item) => sum + (Number(item.quantity) || 1), 0);
+        countElement.textContent = totalItems;
+        return;
     }
 
+    try {
+        const res = await fetch(`${API_URL}/cart`, {
+            headers: { 'Authorization': `Bearer ${Auth.getToken()}` }
+        });
+        if (res.status === 401 || res.status === 403) {
+            Auth.clearSession();
+            countElement.textContent = '0';
+            return;
+        }
+        const cart = await readJsonResponse(res, 'Unable to load cart count');
+        const totalItems = Array.isArray(cart) ? cart.reduce((sum, item) => sum + item.quantity, 0) : 0;
+        countElement.textContent = totalItems;
+    } catch (err) {
+        console.error('Failed to update cart count:', err);
+        countElement.textContent = '0';
+    }
+}
+
+// Returns { success: true } on success, or { success: false, message } on failure.
+async function addToCart(productId, quantity) {
     const qty = Math.max(1, Math.min(99, Number(quantity) || 1));
+    const pId = Number(productId);
+
+    // Guest cart fallback — allows shopping without forced immediate login
+    if (!Auth.isLoggedIn()) {
+        const guestCart = getGuestCart();
+        const existing = guestCart.find(i => i.product_id === pId);
+        if (existing) {
+            existing.quantity = Math.min(99, existing.quantity + qty);
+        } else {
+            guestCart.push({ product_id: pId, quantity: qty });
+        }
+        saveGuestCart(guestCart);
+        updateCartCount();
+        showToast('Item added to bag!');
+        return { success: true };
+    }
 
     try {
         const res = await fetch(`${API_URL}/cart`, {
@@ -173,7 +200,7 @@ async function addToCart(productId, quantity) {
                 'Content-Type': 'application/json',
                 'Authorization': `Bearer ${Auth.getToken()}`
             },
-            body: JSON.stringify({ product_id: productId, quantity: qty })
+            body: JSON.stringify({ product_id: pId, quantity: qty })
         });
         if (res.status === 401 || res.status === 403) {
             Auth.handleAuthFailure('Session expired. Please log in again.');
@@ -182,7 +209,7 @@ async function addToCart(productId, quantity) {
         const result = await readJsonResponse(res, 'Unable to add to cart');
         if (result.success) {
             updateCartCount();
-            showToast('Item added to cart!');
+            showToast('Item added to bag!');
             return { success: true };
         } else {
             const msg = result.message || 'Error adding to cart';
@@ -191,7 +218,6 @@ async function addToCart(productId, quantity) {
         }
     } catch (err) {
         console.error('Cart add error:', err);
-        console.error('Cart add details:', { message: err.message, stack: err.stack, name: err.name });
         const msg = 'Server error: ' + (err.message || 'Unable to add to cart');
         showToast(msg);
         return { success: false, message: msg };

@@ -62,11 +62,11 @@ const CatalogUI = {
                         <a href="product.html?id=${product.id}" class="btn" style="border:1px solid var(--primary-color);color:var(--primary-color);flex:1;text-decoration:none;text-align:center">
                             <i class="fas fa-eye" style="margin-right:0.3rem"></i>View
                         </a>
-                        <button class="btn btn-primary btn-add-cart" style="flex:1"
+                        <button class="btn btn-primary btn-add-cart" style="flex:1;display:flex;align-items:center;justify-content:center;gap:0.4rem"
                             onclick="handleAddToCartBtn(${product.id}, this)"
                             ${isOutOfStock ? 'disabled' : ''}
                             aria-label="Add ${product.name} to cart">
-                            ${isOutOfStock ? '<i class="fas fa-ban"></i>' : '<i class="fas fa-cart-plus"></i>'}
+                            ${isOutOfStock ? '<i class="fas fa-ban"></i> Sold Out' : '<i class="fas fa-cart-plus"></i> Add to Bag'}
                         </button>
                     </div>
                 </div>

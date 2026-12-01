@@ -24,6 +24,40 @@
     }
 
     _showLoading() {
+        
+        // Inject dynamic JSON-LD structured data for Google Product Schema
+        try {
+            let jsonLd = document.getElementById('product-jsonld');
+            if (!jsonLd) {
+                jsonLd = document.createElement('script');
+                jsonLd.id = 'product-jsonld';
+                jsonLd.type = 'application/ld+json';
+                document.head.appendChild(jsonLd);
+            }
+            jsonLd.textContent = JSON.stringify({
+                "@context": "https://schema.org/",
+                "@type": "Product",
+                "name": p.name,
+                "image": [window.location.origin + '/' + (p.image || 'assets/images/google_phone.jpg').replace(/^\//, '')],
+                "description": p.description || p.name,
+                "brand": { "@type": "Brand", "name": p.brand || 'AlphaTech' },
+                "offers": {
+                    "@type": "Offer",
+                    "priceCurrency": "USD",
+                    "price": p.price,
+                    "availability": p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+                    "url": window.location.href
+                },
+                ...(p.review_count > 0 ? {
+                    "aggregateRating": {
+                        "@type": "AggregateRating",
+                        "ratingValue": p.average_rating || 5,
+                        "reviewCount": p.review_count
+                    }
+                } : {})
+            });
+        } catch (e) { console.warn('JSON-LD schema error:', e); }
+
         this.container.innerHTML = `
             <div class="product-detail-loading" style="display:grid;grid-template-columns:1fr 1fr;gap:3rem;padding:2rem 0">
                 <div class="skeleton-img" style="width:100%;height:400px;background:var(--skeleton-color);border-radius:16px;animation:pulse 1.5s infinite"></div>
@@ -106,13 +140,19 @@
                             <i class="fas fa-cart-plus"></i> Add to Cart
                         </button>
                     </div>
-                    <div style="margin-top:1rem;padding:1rem;background:var(--bg-secondary);border-radius:12px">
-                        <p style="margin:0;font-size:0.85rem;color:var(--secondary-color)">
-                            <i class="fas fa-truck"></i> Free shipping on orders over $50
-                        </p>
-                        <p style="margin:0.3rem 0 0;font-size:0.85rem;color:var(--secondary-color)">
-                            <i class="fas fa-undo"></i> 30-day easy returns
-                        </p>
+                    <div style="margin-top:1.5rem;padding:1.2rem;background:var(--bg-secondary);border:1px solid var(--border-color);border-radius:14px;display:flex;flex-direction:column;gap:0.7rem">
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem">
+                            <i class="fas fa-shield-alt" style="color:#0071e3;font-size:1.1rem;width:20px;text-align:center"></i>
+                            <span><strong>1-Year Warranty</strong> &bull; Official Manufacturer Coverage</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem">
+                            <i class="fas fa-truck-fast" style="color:#34c759;font-size:1.1rem;width:20px;text-align:center"></i>
+                            <span><strong>Free Express Shipping</strong> &bull; Dispatches within 24 hours</span>
+                        </div>
+                        <div style="display:flex;align-items:center;gap:0.75rem;font-size:0.9rem">
+                            <i class="fas fa-rotate-left" style="color:#f59e0b;font-size:1.1rem;width:20px;text-align:center"></i>
+                            <span><strong>30-Day Easy Returns</strong> &bull; 100% Money-back guarantee</span>
+                        </div>
                     </div>
                 </div>
             </div>

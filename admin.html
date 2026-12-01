@@ -1,111 +1,511 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Dashboard | AlphaTech</title>
+    <title>Admin Control Center | AlphaTech</title>
     <link rel="stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="dns-prefetch" href="https://alphatech-hu3y.onrender.com">
     <link rel="preconnect" href="https://alphatech-hu3y.onrender.com">
     <script src="js/auth.js"></script>
     <script>Auth.requireAdmin();</script>
     <style>
+        :root {
+            --admin-bg: #090a0f;
+            --admin-surface: #11131a;
+            --admin-card: rgba(20, 24, 34, 0.85);
+            --admin-card-hover: rgba(28, 33, 48, 0.95);
+            --admin-border: rgba(255, 255, 255, 0.08);
+            --admin-border-focus: #0a84ff;
+            --admin-text-main: #f8fafc;
+            --admin-text-muted: #94a3b8;
+            --admin-accent-blue: #0a84ff;
+            --admin-accent-purple: #bf5af2;
+            --admin-accent-green: #30d158;
+            --admin-accent-amber: #ff9f0a;
+            --admin-accent-red: #ff453a;
+        }
+
+        body {
+            background-color: var(--admin-bg) !important;
+            color: var(--admin-text-main);
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 10%, rgba(10, 132, 255, 0.08) 0%, transparent 40%),
+                radial-gradient(circle at 85% 90%, rgba(191, 90, 242, 0.05) 0%, transparent 40%) !important;
+        }
+
         .admin-layout {
             display: grid;
-            grid-template-columns: 240px 1fr;
+            grid-template-columns: 260px 1fr;
             min-height: 100vh;
         }
 
+        /* ── Sidebar ── */
         .sidebar {
-            background: var(--card-bg);
-            border-right: 1px solid rgba(0, 0, 0, 0.05);
-            padding: 2rem 1rem;
+            background: var(--admin-surface);
+            border-right: 1px solid var(--admin-border);
+            padding: 2rem 1.25rem;
             position: sticky;
             top: 0;
             height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            box-sizing: border-box;
+            z-index: 100;
+        }
+
+        .sidebar-brand-wrapper {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 0.5rem 2rem 0.5rem;
+            border-bottom: 1px solid var(--admin-border);
+            margin-bottom: 1.5rem;
         }
 
         .sidebar-brand {
-            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+            text-decoration: none;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .sidebar-brand i {
+            background: linear-gradient(135deg, var(--admin-accent-blue), var(--admin-accent-purple));
+            color: #fff;
+            padding: 0.55rem;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 12px rgba(10, 132, 255, 0.35);
+        }
+
+        .admin-badge-pill {
+            background: rgba(10, 132, 255, 0.15);
+            color: var(--admin-accent-blue);
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 0.2rem 0.5rem;
+            border-radius: 6px;
+            letter-spacing: 0.5px;
+            border: 1px solid rgba(10, 132, 255, 0.3);
+        }
+
+        .sidebar-section-title {
+            font-size: 0.7rem;
             font-weight: 700;
-            color: var(--primary-color);
-            margin-bottom: 3rem;
-            padding: 0 1rem;
-            display: block;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            color: #64748b;
+            padding: 0.5rem 0.75rem;
+            margin-top: 1rem;
         }
 
         .sidebar-menu a {
             display: flex;
             align-items: center;
-            gap: 1rem;
-            padding: 1rem;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
             border-radius: 12px;
-            color: var(--secondary-color);
-            margin-bottom: 0.5rem;
+            color: var(--admin-text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.92rem;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+            margin-bottom: 0.35rem;
         }
 
-        .sidebar-menu a.active, .sidebar-menu a:hover {
-            background: rgba(0, 113, 227, 0.05);
-            color: var(--primary-color);
+        .sidebar-menu a:hover {
+            background: var(--admin-card-hover);
+            color: #fff;
+            transform: translateX(3px);
         }
 
+        .sidebar-menu a.active {
+            background: linear-gradient(135deg, rgba(10, 132, 255, 0.18), rgba(10, 132, 255, 0.08));
+            color: var(--admin-accent-blue);
+            border: 1px solid rgba(10, 132, 255, 0.25);
+            box-shadow: 0 4px 16px rgba(10, 132, 255, 0.15);
+        }
+
+        .sidebar-user-card {
+            background: var(--admin-card);
+            border: 1px solid var(--admin-border);
+            border-radius: 14px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .user-avatar-circle {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, var(--admin-accent-blue), var(--admin-accent-purple));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #fff;
+            font-size: 0.95rem;
+            flex-shrink: 0;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        .user-meta {
+            overflow: hidden;
+            flex: 1;
+        }
+
+        .user-meta-name {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+        }
+
+        .user-meta-status {
+            font-size: 0.72rem;
+            color: var(--admin-accent-green);
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        .logout-btn-icon {
+            background: transparent;
+            border: none;
+            color: var(--admin-text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn-icon:hover {
+            color: var(--admin-accent-red);
+            background: rgba(255, 69, 58, 0.12);
+        }
+
+        /* ── Main Area ── */
         .admin-main {
-            padding: 3rem;
-            background: var(--bg-color);
+            padding: 2.5rem 3rem;
+            box-sizing: border-box;
+            max-width: 1500px;
         }
 
         .admin-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 3rem;
+            margin-bottom: 2.5rem;
+            flex-wrap: wrap;
+            gap: 1.5rem;
         }
 
+        .header-title-block h1 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            letter-spacing: -0.7px;
+            margin: 0 0 0.3rem 0;
+            background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .header-title-block p {
+            margin: 0;
+            color: var(--admin-text-muted);
+            font-size: 0.95rem;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .btn-refresh {
+            background: var(--admin-card);
+            border: 1px solid var(--admin-border);
+            color: var(--admin-text-muted);
+            padding: 0.75rem 1rem;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-refresh:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: var(--admin-card-hover);
+        }
+
+        .btn-add-device {
+            background: linear-gradient(135deg, var(--admin-accent-blue) 0%, #0066cc 100%);
+            color: #fff;
+            padding: 0.75rem 1.4rem;
+            border-radius: 12px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.92rem;
+            box-shadow: 0 4px 18px rgba(10, 132, 255, 0.4);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-add-device:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 22px rgba(10, 132, 255, 0.55);
+        }
+
+        /* ── Modern KPI Stats Grid ── */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1.5rem;
-            margin-bottom: 3rem;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2.5rem;
         }
 
         .stat-card {
-            background: var(--white);
-            padding: 1.5rem;
-            border-radius: 20px;
-            box-shadow: var(--shadow);
+            background: var(--admin-card);
+            border: 1px solid var(--admin-border);
+            border-radius: 18px;
+            padding: 1.4rem 1.5rem;
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(12px);
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        @media (prefers-color-scheme: dark) {
-            .stat-card { background: var(--card-bg); }
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        .stat-card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
         }
 
         .stat-card h3 {
-            font-size: 0.8rem;
-            color: var(--secondary-color);
+            font-size: 0.75rem;
+            font-weight: 700;
+            color: var(--admin-text-muted);
+            letter-spacing: 0.8px;
             text-transform: uppercase;
+            margin: 0;
+        }
+
+        .stat-icon-pill {
+            width: 38px;
+            height: 38px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
         }
 
         .stat-card p {
-            font-size: 1.8rem;
-            font-weight: 700;
-            margin-top: 0.5rem;
+            font-size: 2.1rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin: 0 0 0.5rem 0;
+            color: #fff;
+            line-height: 1.1;
         }
 
+        .stat-trend {
+            font-size: 0.78rem;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+        }
+
+        /* ── Inventory Alerts Card ── */
+        .inventory-alert-container {
+            background: linear-gradient(135deg, rgba(255, 69, 58, 0.08) 0%, rgba(255, 69, 58, 0.02) 100%);
+            border: 1px solid rgba(255, 69, 58, 0.25);
+            border-radius: 18px;
+            padding: 1.5rem 1.75rem;
+            margin-bottom: 2.5rem;
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .inventory-alert-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .inventory-alert-header h3 {
+            margin: 0;
+            color: var(--admin-accent-red);
+            font-size: 1rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .low-stock-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 1rem;
+        }
+
+        .low-stock-item-pill {
+            background: rgba(20, 24, 34, 0.9);
+            border: 1px solid rgba(255, 69, 58, 0.2);
+            border-radius: 12px;
+            padding: 0.85rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .low-stock-item-pill img {
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 8px;
+            padding: 2px;
+        }
+
+        /* ── Table Card ── */
         .product-table-card {
-            background: var(--white);
+            background: var(--admin-card);
+            border: 1px solid var(--admin-border);
             border-radius: 20px;
             padding: 2rem;
-            box-shadow: var(--shadow);
-            overflow-x: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+            backdrop-filter: blur(12px);
         }
 
-        @media (prefers-color-scheme: dark) {
-            .product-table-card { background: var(--card-bg); }
+        .table-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.75rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .table-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .table-title-group h2 {
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            margin: 0;
+            color: #fff;
+        }
+
+        .table-counter-badge {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--admin-text-muted);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.25rem 0.65rem;
+            border-radius: 20px;
+        }
+
+        .table-controls-group {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+        }
+
+        .search-box-wrapper {
+            position: relative;
+        }
+
+        .search-box-wrapper i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .search-box-wrapper input {
+            background: rgba(15, 18, 25, 0.9);
+            border: 1px solid var(--admin-border);
+            color: #fff;
+            padding: 0.65rem 1rem 0.65rem 2.4rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            width: 240px;
+            outline: none;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .search-box-wrapper input:focus {
+            border-color: var(--admin-accent-blue);
+            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.15);
+            width: 280px;
+        }
+
+        .filter-select {
+            background: rgba(15, 18, 25, 0.9);
+            border: 1px solid var(--admin-border);
+            color: #fff;
+            padding: 0.65rem 1rem;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        /* ── Table Elements ── */
+        .table-responsive {
+            overflow-x: auto;
         }
 
         table {
@@ -115,222 +515,563 @@
         }
 
         th {
-            padding: 1rem;
-            color: var(--secondary-color);
-            font-size: 0.85rem;
+            padding: 1rem 1.25rem;
+            color: #64748b;
+            font-size: 0.75rem;
+            font-weight: 700;
+            letter-spacing: 0.8px;
             text-transform: uppercase;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid var(--admin-border);
+            background: rgba(255, 255, 255, 0.015);
         }
 
         td {
-            padding: 1.2rem 1rem;
-            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-            font-size: 0.95rem;
+            padding: 1.1rem 1.25rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.92rem;
+            color: #e2e8f0;
+            vertical-align: middle;
         }
 
-        .badge {
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .device-cell {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .device-thumbnail {
+            width: 48px;
+            height: 48px;
+            object-fit: contain;
+            background: #fff;
+            border-radius: 10px;
+            padding: 4px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            flex-shrink: 0;
+        }
+
+        .device-meta-title {
+            font-weight: 700;
+            color: #fff;
+            display: block;
+            margin-bottom: 0.2rem;
+        }
+
+        .device-meta-id {
             font-size: 0.75rem;
-            font-weight: 600;
+            color: #64748b;
         }
 
-        .badge-brand { background: rgba(0, 113, 227, 0.1); color: var(--primary-color); }
+        .brand-badge {
+            background: rgba(10, 132, 255, 0.12);
+            color: var(--admin-accent-blue);
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 0.3rem 0.75rem;
+            border-radius: 20px;
+            border: 1px solid rgba(10, 132, 255, 0.25);
+            display: inline-block;
+        }
 
-        .btn-sm { padding: 0.5rem 0.8rem; font-size: 0.8rem; border-radius: 8px; }
+        .stock-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.45rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+        }
 
-        /* Modal / Form Styling */
+        .stock-in {
+            background: rgba(48, 209, 88, 0.12);
+            color: var(--admin-accent-green);
+            border: 1px solid rgba(48, 209, 88, 0.25);
+        }
+
+        .stock-low {
+            background: rgba(255, 159, 10, 0.12);
+            color: var(--admin-accent-amber);
+            border: 1px solid rgba(255, 159, 10, 0.25);
+        }
+
+        .stock-out {
+            background: rgba(255, 69, 58, 0.12);
+            color: var(--admin-accent-red);
+            border: 1px solid rgba(255, 69, 58, 0.25);
+        }
+
+        .stock-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .price-text {
+            font-family: 'Inter', monospace;
+            font-weight: 700;
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .action-btn-group {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-action {
+            width: 36px;
+            height: 36px;
+            border-radius: 9px;
+            border: 1px solid var(--admin-border);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--admin-text-muted);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .btn-action:hover {
+            color: #fff;
+            border-color: rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .btn-action.edit:hover {
+            color: var(--admin-accent-blue);
+            border-color: rgba(10, 132, 255, 0.4);
+            background: rgba(10, 132, 255, 0.12);
+        }
+
+        .btn-action.delete:hover {
+            color: var(--admin-accent-red);
+            border-color: rgba(255, 69, 58, 0.4);
+            background: rgba(255, 69, 58, 0.12);
+        }
+
+        /* ── Glassmorphic Modal ── */
         .modal-overlay {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(5px);
+            background: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(12px);
             display: none;
             justify-content: center;
             align-items: center;
             z-index: 2000;
+            animation: fadeIn 0.2s ease;
         }
 
         .modal {
-            background: var(--white);
-            width: 500px;
-            max-width: 90%;
-            padding: 2.5rem;
-            border-radius: 24px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            background: #141722;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            width: 520px;
+            max-width: 92%;
+            padding: 2.2rem;
+            border-radius: 22px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            color: #fff;
+            box-sizing: border-box;
         }
 
-        @media (prefers-color-scheme: dark) {
-            .modal { background: var(--card-bg); color: var(--text-color); }
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1.75rem;
         }
 
-        .form-group { margin-bottom: 1.5rem; }
-        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; font-size: 0.9rem; }
-        .field-hint {
-            margin-top: 0.4rem;
-            color: var(--secondary-color);
-            font-size: 0.8rem;
-            line-height: 1.4;
+        .modal-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.4px;
         }
+
+        .form-group { margin-bottom: 1.3rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 600; font-size: 0.85rem; color: #cbd5e1; }
+        
         .form-control {
             width: 100%;
-            padding: 0.8rem 1rem;
-            border-radius: 12px;
-            border: 1px solid rgba(0, 0, 0, 0.1);
-            background: var(--bg-color);
-            color: var(--text-color);
-        }
-        .form-error {
-            display: none;
-            margin-bottom: 1rem;
             padding: 0.85rem 1rem;
             border-radius: 12px;
-            background: #fff5f5;
-            color: #c92a2a;
-            border: 1px solid #ffc9c9;
-            font-size: 0.9rem;
+            border: 1px solid var(--admin-border);
+            background: rgba(9, 10, 15, 0.9);
+            color: #fff;
+            font-size: 0.92rem;
+            font-family: inherit;
+            box-sizing: border-box;
+            outline: none;
+            transition: all 0.2s ease;
         }
-        .form-error.show {
-            display: block;
-        }
-        
-        textarea.form-control { height: 100px; resize: vertical; }
 
-        @media (max-width: 768px) {
+        .form-control:focus {
+            border-color: var(--admin-accent-blue);
+            box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.2);
+        }
+
+        textarea.form-control { height: 95px; resize: vertical; }
+
+        .image-picker-box {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            background: rgba(9, 10, 15, 0.6);
+            border: 1px dashed var(--admin-border);
+            border-radius: 14px;
+            padding: 1rem;
+        }
+
+        .image-preview-sq {
+            width: 64px;
+            height: 64px;
+            border-radius: 10px;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.85rem;
+            margin-top: 2rem;
+        }
+
+        .btn-modal-cancel {
+            flex: 1;
+            padding: 0.85rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--admin-border);
+            color: #cbd5e1;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-cancel:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .btn-modal-save {
+            flex: 1;
+            padding: 0.85rem;
+            background: linear-gradient(135deg, var(--admin-accent-blue) 0%, #0066cc 100%);
+            border: none;
+            color: #fff;
+            border-radius: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(10, 132, 255, 0.35);
+            transition: all 0.2s;
+        }
+
+        .btn-modal-save:hover {
+            box-shadow: 0 6px 20px rgba(10, 132, 255, 0.5);
+            transform: translateY(-1px);
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 900px) {
             .admin-layout { grid-template-columns: 1fr; }
             .sidebar { display: none; }
             .admin-main { padding: 1.5rem; }
+            .admin-mobile-nav {
+                display: flex !important;
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                width: 100%;
+                background: rgba(17, 19, 26, 0.95);
+                backdrop-filter: blur(16px);
+                border-top: 1px solid var(--admin-border);
+                justify-content: space-around;
+                padding: 0.75rem 0;
+                z-index: 1000;
+            }
+            .admin-mobile-nav a {
+                color: var(--admin-text-muted);
+                text-decoration: none;
+                font-size: 0.75rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 0.25rem;
+            }
+            .admin-mobile-nav a.active {
+                color: var(--admin-accent-blue);
+            }
         }
+
+        .admin-mobile-nav { display: none; }
     </style>
 </head>
-<body style="background: var(--bg-color);">
+<body>
     <div class="admin-layout">
+        <!-- ── Modern Left Sidebar ── -->
         <aside class="sidebar">
-            <a href="index.html" class="sidebar-brand">
-                <i class="fas fa-mobile-alt"></i> AlphaTech
-            </a>
-            <nav class="sidebar-menu">
-                <a href="admin.html" class="active"><i class="fas fa-th-large"></i> Dashboard</a>
-                <a href="admin-users.html"><i class="fas fa-users"></i> Users List</a>
-                <a href="products.html"><i class="fas fa-shopping-bag"></i> Live Store</a>
-                <a href="#" onclick="Auth.logout()" style="margin-top: 5rem;"><i class="fas fa-sign-out-alt"></i> Logout</a>
-            </nav>
+            <div>
+                <div class="sidebar-brand-wrapper">
+                    <a href="index.html" class="sidebar-brand">
+                        <i class="fas fa-mobile-alt"></i>
+                        <span>AlphaTech</span>
+                    </a>
+                    <span class="admin-badge-pill">ADMIN</span>
+                </div>
+
+                <div class="sidebar-section-title">Main Menu</div>
+                <nav class="sidebar-menu">
+                    <a href="admin.html" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a>
+                    <a href="admin-users.html"><i class="fas fa-users"></i> Users Directory</a>
+                </nav>
+
+                <div class="sidebar-section-title">Storefront</div>
+                <nav class="sidebar-menu">
+                    <a href="products.html" target="_blank"><i class="fas fa-external-link-alt"></i> Live Store</a>
+                    <a href="index.html"><i class="fas fa-home"></i> Home Page</a>
+                </nav>
+            </div>
+
+            <!-- User profile widget -->
+            <div class="sidebar-user-card">
+                <div class="user-avatar-circle" id="sidebar-avatar">A</div>
+                <div class="user-meta">
+                    <span class="user-meta-name" id="sidebar-user-name">Admin</span>
+                    <span class="user-meta-status"><i class="fas fa-circle" style="font-size:0.5rem"></i> Online &bull; Admin</span>
+                </div>
+                <button class="logout-btn-icon" onclick="Auth.logout()" title="Sign out">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
         </aside>
 
+        <!-- ── Main Dashboard Workspace ── -->
         <main class="admin-main">
             <header class="admin-header">
-                <div>
-                    <h1 style="font-size: 2rem;">Overview</h1>
-                    <p style="color: var(--secondary-color);">Manage your products and store performance.</p>
+                <div class="header-title-block">
+                    <h1>Dashboard Overview</h1>
+                    <p id="admin-welcome-text">Real-time store metrics, inventory tracking, and catalog controls.</p>
                 </div>
-                <button class="btn btn-primary" id="add-product-btn">
-                    <i class="fas fa-plus" style="margin-right: 0.5rem;"></i> Add New Device
-                </button>
+                <div class="header-actions">
+                    <button class="btn-refresh" onclick="loadDashboard()" id="refresh-btn">
+                        <i class="fas fa-rotate"></i> Refresh
+                    </button>
+                    <button class="btn-add-device" id="add-product-btn">
+                        <i class="fas fa-plus"></i> Add New Device
+                    </button>
+                </div>
             </header>
-                <div class="form-error" id="form-error"></div>
 
+            <div class="form-error" id="form-error" style="display:none; padding:1rem; border-radius:12px; background:rgba(255,69,58,0.15); color:#ff453a; border:1px solid rgba(255,69,58,0.3); margin-bottom:1.5rem;"></div>
+
+            <!-- ── Top 5 KPI Stat Cards ── -->
             <div class="stats-grid">
+                <!-- Products -->
                 <div class="stat-card">
-                    <h3>Total Products</h3>
-                    <p id="stat-total">0</p>
+                    <div class="stat-card-top">
+                        <h3>Total Products</h3>
+                        <div class="stat-icon-pill" style="background: rgba(10, 132, 255, 0.15); color: #0a84ff;">
+                            <i class="fas fa-mobile-screen"></i>
+                        </div>
+                    </div>
+                    <p id="stat-total">--</p>
+                    <span class="stat-trend" style="color: #0a84ff;">
+                        <i class="fas fa-circle-check"></i> In Catalog
+                    </span>
                 </div>
+
+                <!-- Orders -->
                 <div class="stat-card">
-                    <h3>Total Orders</h3>
-                    <p id="stat-orders">0</p>
+                    <div class="stat-card-top">
+                        <h3>Total Orders</h3>
+                        <div class="stat-icon-pill" style="background: rgba(191, 90, 242, 0.15); color: #bf5af2;">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <p id="stat-orders">--</p>
+                    <span class="stat-trend" style="color: #bf5af2;">
+                        <i class="fas fa-arrow-trend-up"></i> Lifetime Completed
+                    </span>
                 </div>
+
+                <!-- Users -->
                 <div class="stat-card">
-                    <h3>Active Users</h3>
-                    <p id="stat-users">0</p>
+                    <div class="stat-card-top">
+                        <h3>Active Users</h3>
+                        <div class="stat-icon-pill" style="background: rgba(48, 209, 88, 0.15); color: #30d158;">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <p id="stat-users">--</p>
+                    <span class="stat-trend" style="color: #30d158;">
+                        <i class="fas fa-user-shield"></i> Verified Accounts
+                    </span>
                 </div>
+
+                <!-- Revenue -->
                 <div class="stat-card">
-                    <h3>Total Revenue</h3>
+                    <div class="stat-card-top">
+                        <h3>Total Revenue</h3>
+                        <div class="stat-icon-pill" style="background: rgba(255, 159, 10, 0.15); color: #ff9f0a;">
+                            <i class="fas fa-wallet"></i>
+                        </div>
+                    </div>
                     <p id="stat-revenue">$0</p>
+                    <span class="stat-trend" style="color: #ff9f0a;">
+                        <i class="fas fa-badge-check"></i> Settled Transactions
+                    </span>
                 </div>
-                <div class="stat-card" style="border-left: 4px solid #fa5252;">
-                    <h3>Low Stock Alerts</h3>
-                    <p id="stat-low-stock" style="color: #fa5252;">0</p>
+
+                <!-- Low Stock Alert -->
+                <div class="stat-card" style="border-left: 3px solid var(--admin-accent-red);">
+                    <div class="stat-card-top">
+                        <h3>Low Stock Alert</h3>
+                        <div class="stat-icon-pill" style="background: rgba(255, 69, 58, 0.15); color: #ff453a;">
+                            <i class="fas fa-triangle-exclamation"></i>
+                        </div>
+                    </div>
+                    <p id="stat-low-stock" style="color: #ff453a;">0</p>
+                    <span class="stat-trend" style="color: #ff453a;">
+                        <i class="fas fa-boxes-stacked"></i> ≤ 3 Units Left
+                    </span>
                 </div>
             </div>
 
-            <div id="low-stock-alert-panel" style="display: none; background: #fff5f5; border: 1px solid #ffa8a8; border-radius: 20px; padding: 2rem; margin-bottom: 3rem;">
-                <h3 style="color: #fa5252; margin-bottom: 1.5rem;"><i class="fas fa-exclamation-triangle"></i> Inventory Alerts</h3>
-                <div id="low-stock-items-list" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1rem;">
-                    <!-- Low stock items will be injected here -->
+            <!-- ── Low Stock Alert Panel ── -->
+            <div class="inventory-alert-container" id="low-stock-alert-panel">
+                <div class="inventory-alert-header">
+                    <h3><i class="fas fa-circle-exclamation"></i> Urgent Inventory Restock Required</h3>
+                    <span style="font-size: 0.8rem; color: #ff453a; font-weight: 700;">Action Recommended</span>
+                </div>
+                <div class="low-stock-grid" id="low-stock-items-list">
+                    <!-- Injected dynamically -->
                 </div>
             </div>
 
+            <!-- ── Products Table Card ── -->
             <div class="product-table-card">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
-                    <h2 style="font-size: 1.25rem;">Recent Products</h2>
-                    <input type="text" placeholder="Search table..." class="form-control" id="admin-product-search" style="width: 250px; padding: 0.5rem 1rem;">
+                <div class="table-toolbar">
+                    <div class="table-title-group">
+                        <h2>Devices & Inventory</h2>
+                        <span class="table-counter-badge" id="table-counter">36 Devices</span>
+                    </div>
+
+                    <div class="table-controls-group">
+                        <select class="filter-select" id="brand-filter-select" aria-label="Filter by brand">
+                            <option value="all">All Brands</option>
+                            <option value="apple">Apple</option>
+                            <option value="samsung">Samsung</option>
+                            <option value="google">Google</option>
+                            <option value="oneplus">OnePlus</option>
+                            <option value="xiaomi">Xiaomi</option>
+                            <option value="motorola">Motorola</option>
+                            <option value="nokia">Nokia</option>
+                        </select>
+
+                        <div class="search-box-wrapper">
+                            <i class="fas fa-search"></i>
+                            <input type="text" placeholder="Search devices by name..." id="admin-product-search">
+                        </div>
+                    </div>
                 </div>
-                <table>
-                    <thead>
-                        <tr>
-                            <th>Device</th>
-                            <th>Brand</th>
-                            <th>Stock</th>
-                            <th>Price</th>
-                            <th>Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="admin-product-table">
-                        <!-- Products will be injected here -->
-                    </tbody>
-                </table>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Device</th>
+                                <th>Brand</th>
+                                <th>Stock Status</th>
+                                <th>Retail Price</th>
+                                <th style="text-align: right;">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="admin-product-table">
+                            <tr>
+                                <td colspan="5" style="text-align: center; padding: 3rem; color: #64748b;">
+                                    <i class="fas fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 0.5rem; display: block;"></i>
+                                    Loading devices...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
             </div>
         </main>
     </div>
 
-    <!-- Modal for adding/editing product -->
+    <!-- ── Modern Add/Edit Device Modal ── -->
     <div class="modal-overlay" id="product-modal-overlay">
         <div class="modal">
-            <h2 id="modal-title" style="margin-bottom: 2rem;">Add New Product</h2>
+            <div class="modal-header">
+                <h2 id="modal-title">Add New Device</h2>
+                <button type="button" id="close-modal-x" style="background:transparent; border:none; color:#64748b; font-size:1.2rem; cursor:pointer;"><i class="fas fa-times"></i></button>
+            </div>
             <form id="product-form">
                 <div class="form-group">
-                    <label>Product Name</label>
-                    <input type="text" class="form-control" id="form-name" required placeholder="e.g. iPhone 15 Pro">
+                    <label>Device Name</label>
+                    <input type="text" class="form-control" id="form-name" required placeholder="e.g. iPhone 15 Pro Max">
                 </div>
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem;">
                     <div class="form-group">
                         <label>Brand</label>
                         <input type="text" class="form-control" id="form-brand" required placeholder="e.g. Apple">
                     </div>
                     <div class="form-group">
-                        <label>Price ($)</label>
-                        <input type="number" class="form-control" id="form-price" required placeholder="999">
+                        <label>Price ($ USD)</label>
+                        <input type="number" class="form-control" id="form-price" required placeholder="1199" min="1" step="any">
+                    </div>
+                    <div class="form-group">
+                        <label>Stock Units</label>
+                        <input type="number" class="form-control" id="form-stock" required placeholder="10" min="0" step="1" value="10">
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Product Image</label>
-                    <div style="display: flex; gap: 1rem; align-items: flex-end; margin-bottom: 0.5rem;">
-                        <div id="image-preview-container" style="width: 80px; height: 80px; border: 1px dashed rgba(0,0,0,0.1); border-radius: 12px; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--bg-color);">
-                            <i class="fas fa-image" id="preview-placeholder" style="color: var(--secondary-color); font-size: 1.5rem;"></i>
+                    <label>Product Imagery</label>
+                    <div class="image-picker-box">
+                        <div class="image-preview-sq" id="image-preview-container">
+                            <i class="fas fa-image" id="preview-placeholder" style="color: #64748b; font-size: 1.4rem;"></i>
                             <img id="image-preview" style="display: none; width: 100%; height: 100%; object-fit: contain;">
                         </div>
                         <div style="flex: 1;">
-                            <input type="file" id="form-file" accept="image/*" style="font-size: 0.8rem; margin-bottom: 0.5rem; display: block;">
-                            <input type="url" class="form-control" id="form-image" placeholder="Or paste Image URL...">
+                            <input type="file" id="form-file" accept="image/*" style="font-size: 0.8rem; margin-bottom: 0.5rem; display: block; color: #94a3b8;">
+                            <input type="text" class="form-control" id="form-image" placeholder="Or paste image URL or assets/images/...">
                         </div>
                     </div>
                 </div>
                 <div class="form-group">
-                    <label>Description</label>
-                    <textarea class="form-control" id="form-desc" placeholder="Brief details about the device..."></textarea>
+                    <label>Description & Specs Summary</label>
+                    <textarea class="form-control" id="form-desc" placeholder="Brief technical specifications and highlights..."></textarea>
                 </div>
-                <div style="display: flex; gap: 1rem; margin-top: 2rem;">
-                    <button type="button" class="btn" id="close-modal" style="flex: 1; border: 1px solid rgba(0,0,0,0.1);">Cancel</button>
-                    <button type="submit" class="btn btn-primary" style="flex: 1;">Save Product</button>
+                <div class="modal-actions">
+                    <button type="button" class="btn-modal-cancel" id="close-modal">Cancel</button>
+                    <button type="submit" class="btn-modal-save" id="save-product-btn">Save Device</button>
                 </div>
             </form>
         </div>
     </div>
 
+    <!-- ── Mobile Navigation ── -->
     <nav class="admin-mobile-nav">
-        <a href="admin.html" class="active"><i class="fas fa-chart-bar"></i>Dashboard</a>
+        <a href="admin.html" class="active"><i class="fas fa-chart-pie"></i>Overview</a>
         <a href="admin-users.html"><i class="fas fa-users"></i>Users</a>
-        <a href="index.html"><i class="fas fa-store"></i>Store</a>
-        <a href="settings.html"><i class="fas fa-cog"></i>Settings</a>
+        <a href="products.html" target="_blank"><i class="fas fa-store"></i>Store</a>
+        <a href="#" onclick="Auth.logout()"><i class="fas fa-sign-out-alt"></i>Logout</a>
     </nav>
 
     <script src="js/config.js?v=20260809"></script>
@@ -345,30 +1086,54 @@
             oneplus: 'OnePlus',
             xiaomi: 'Xiaomi',
             nokia: 'Nokia',
-            tecno: 'Tecno'
+            tecno: 'Tecno',
+            motorola: 'Motorola'
         };
 
         document.addEventListener('DOMContentLoaded', () => {
+            const user = Auth.getCurrentUser();
+            if (user) {
+                const nameEl = document.getElementById('sidebar-user-name');
+                const avatarEl = document.getElementById('sidebar-avatar');
+                if (nameEl) nameEl.textContent = user.username || 'Admin';
+                if (avatarEl) {
+                    const initials = (user.username || 'Admin').substring(0, 2).toUpperCase();
+                    avatarEl.textContent = initials;
+                }
+                const welcomeEl = document.getElementById('admin-welcome-text');
+                if (welcomeEl) {
+                    welcomeEl.textContent = `Welcome back, ${user.username || 'Admin'}. Here is your live store performance.`;
+                }
+            }
+
             loadDashboard();
             setupModal();
+
+            // Search filter
             const searchInput = document.getElementById('admin-product-search');
-            if (searchInput) {
-                searchInput.addEventListener('input', (e) => {
-                    const q = e.target.value.toLowerCase();
-                    const filtered = (window._adminProducts || []).filter(p => 
-                        p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q)
-                    );
-                    const tbody = document.getElementById('admin-product-table');
-                    if (filtered.length === 0) {
-                        tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No products match your search.</td></tr>';
-                    } else {
-                        renderAdminTable(filtered);
-                    }
+            const brandSelect = document.getElementById('brand-filter-select');
+
+            function applyFilters() {
+                const q = (searchInput?.value || '').toLowerCase().trim();
+                const b = (brandSelect?.value || 'all').toLowerCase();
+
+                const filtered = (window._adminProducts || []).filter(p => {
+                    const matchQ = p.name.toLowerCase().includes(q) || (p.brand || '').toLowerCase().includes(q);
+                    const matchB = b === 'all' || (p.brand || '').toLowerCase() === b;
+                    return matchQ && matchB;
                 });
+
+                renderAdminTable(filtered);
             }
+
+            if (searchInput) searchInput.addEventListener('input', applyFilters);
+            if (brandSelect) brandSelect.addEventListener('change', applyFilters);
         });
 
         async function loadDashboard() {
+            const refreshBtn = document.getElementById('refresh-btn');
+            if (refreshBtn) refreshBtn.innerHTML = '<i class="fas fa-rotate fa-spin"></i> Refreshing...';
+
             try {
                 // Fetch Stats
                 const statsRes = await fetch(`${API_URL}/admin/stats`, {
@@ -376,23 +1141,23 @@
                 });
                 const stats = await statsRes.json();
                 
-                document.getElementById('stat-total').textContent = stats.totalProducts;
-                document.getElementById('stat-orders').textContent = stats.totalOrders;
-                document.getElementById('stat-users').textContent = stats.totalUsers;
-                document.getElementById('stat-revenue').textContent = `$${Number(stats.totalRevenue).toLocaleString()}`;
-                document.getElementById('stat-low-stock').textContent = stats.lowStockCount;
-                
-                const lowStockEl = document.getElementById('stat-low-stock');
-                lowStockEl.textContent = stats.lowStockCount;
+                document.getElementById('stat-total').textContent = stats.totalProducts || 0;
+                document.getElementById('stat-orders').textContent = stats.totalOrders || 0;
+                document.getElementById('stat-users').textContent = stats.totalUsers || 0;
+                document.getElementById('stat-revenue').textContent = `$${Number(stats.totalRevenue || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+                document.getElementById('stat-low-stock').textContent = stats.lowStockCount || 0;
                 
                 // Load Low Stock Items
                 loadLowStockItems();
 
                 // Fetch Products
                 currentProducts = await fetchProducts();
+                window._adminProducts = currentProducts;
                 renderAdminTable(currentProducts);
             } catch (err) {
                 console.error('Dashboard load error:', err);
+            } finally {
+                if (refreshBtn) refreshBtn.innerHTML = '<i class="fas fa-rotate"></i> Refresh';
             }
         }
 
@@ -405,14 +1170,14 @@
                 const panel = document.getElementById('low-stock-alert-panel');
                 const list = document.getElementById('low-stock-items-list');
 
-                if (items.length > 0) {
+                if (items && items.length > 0) {
                     panel.style.display = 'block';
                     list.innerHTML = items.map(item => `
-                        <div style="background: white; padding: 1rem; border-radius: 12px; display: flex; align-items: center; gap: 1rem; border: 1px solid rgba(250, 82, 82, 0.2);">
-                            <img src="${item.image}" alt="${escapeHtml(item.name)}" style="width: 40px; height: 40px; object-fit: contain;">
+                        <div class="low-stock-item-pill">
+                            <img src="${getProductImageSrc(item.image)}" alt="${escapeHtml(item.name)}" onerror="handleProductImageError(this)">
                             <div>
-                                <strong style="font-size: 0.9rem; display: block;">${item.name}</strong>
-                                <span style="font-size: 0.8rem; color: #fa5252; font-weight: 600;">Only ${item.stock} remaining</span>
+                                <strong style="font-size: 0.9rem; color:#fff; display: block; margin-bottom:0.2rem;">${escapeHtml(item.name)}</strong>
+                                <span style="font-size: 0.8rem; color: #ff453a; font-weight: 700;"><i class="fas fa-exclamation-triangle"></i> Only ${item.stock} left in stock</span>
                             </div>
                         </div>
                     `).join('');
@@ -426,39 +1191,51 @@
 
         function renderAdminTable(products) {
             const tbody = document.getElementById('admin-product-table');
-            window._adminProducts = products;
-            if (products.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 2rem;">No products found. Add some to get started!</td></tr>';
+            const counter = document.getElementById('table-counter');
+
+            if (counter) counter.textContent = `${products.length} Devices`;
+
+            if (!products || products.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; padding: 3rem; color: #64748b;">No devices match your search criteria.</td></tr>';
                 return;
             }
+
             tbody.innerHTML = products.map(product => {
-                const isLow = product.stock <= 3;
-                const stockColor = product.stock === 0 ? '#fa5252' : (isLow ? '#f08c00' : 'inherit');
+                const isOutOfStock = product.stock <= 0;
+                const isLow = !isOutOfStock && product.stock <= 3;
+                
+                let stockBadge = '';
+                if (isOutOfStock) {
+                    stockBadge = '<span class="stock-indicator stock-out"><span class="stock-dot"></span> Out of Stock</span>';
+                } else if (isLow) {
+                    stockBadge = `<span class="stock-indicator stock-low"><span class="stock-dot"></span> Low Stock (${product.stock})</span>`;
+                } else {
+                    stockBadge = `<span class="stock-indicator stock-in"><span class="stock-dot"></span> In Stock (${product.stock})</span>`;
+                }
                 
                 return `
                     <tr>
                         <td>
-                            <div style="display: flex; align-items: center; gap: 1rem;">
-                                <img src="${product.image}" alt="${escapeHtml(product.name)}" style="width: 40px; height: 40px; object-fit: contain; background: #fff; border-radius: 4px;">
-                                <span style="font-weight: 500;">${product.name}</span>
+                            <div class="device-cell">
+                                <img src="${getProductImageSrc(product.image)}" alt="${escapeHtml(product.name)}" class="device-thumbnail" onerror="handleProductImageError(this)">
+                                <div>
+                                    <span class="device-meta-title">${escapeHtml(product.name)}</span>
+                                    <span class="device-meta-id">SKU: ${product.sku || ('ALPH-' + product.id)}</span>
+                                </div>
                             </div>
                         </td>
-                        <td><span class="badge badge-brand">${product.brand || 'N/A'}</span></td>
-                        <td>
-                            <span style="color: ${stockColor}; font-weight: ${isLow ? '700' : '400'};">
-                                ${product.stock} ${isLow ? '<i class="fas fa-exclamation-circle" style="font-size: 0.8rem;"></i>' : ''}
-                            </span>
-                        </td>
-                        <td>$${Number(product.price).toLocaleString()}</td>
-                        <td>
-                            <div style="display: flex; gap: 0.5rem;">
-                                <a href="product.html?id=${product.id}" target="_blank" class="btn btn-sm" style="background: rgba(0, 113, 227, 0.05); color: var(--primary-color); text-decoration: none;">
+                        <td><span class="brand-badge">${escapeHtml(product.brand || 'General')}</span></td>
+                        <td>${stockBadge}</td>
+                        <td><span class="price-text">$${Number(product.price).toLocaleString()}</span></td>
+                        <td style="text-align: right;">
+                            <div class="action-btn-group" style="justify-content: flex-end;">
+                                <a href="product.html?id=${product.id}" target="_blank" class="btn-action" title="View in live store">
                                     <i class="fas fa-eye"></i>
                                 </a>
-                                <button class="btn btn-sm" onclick="openEditModal(${product.id})" style="background: rgba(0, 113, 227, 0.05); color: var(--primary-color);">
-                                    <i class="fas fa-edit"></i>
+                                <button class="btn-action edit" onclick="openEditModal(${product.id})" title="Edit specifications">
+                                    <i class="fas fa-pen"></i>
                                 </button>
-                                <button class="btn btn-sm" onclick="deleteProduct(${product.id})" style="background: rgba(255, 59, 48, 0.05); color: #ff3b30;">
+                                <button class="btn-action delete" onclick="deleteProduct(${product.id})" title="Delete device">
                                     <i class="fas fa-trash"></i>
                                 </button>
                             </div>
@@ -469,7 +1246,7 @@
         }
 
         async function deleteProduct(id) {
-            if (confirm('Are you sure you want to delete this product?')) {
+            if (confirm('Are you sure you want to delete this device from the catalog?')) {
                 try {
                     const res = await fetch(`${API_URL}/products/${id}`, {
                         method: 'DELETE',
@@ -487,22 +1264,23 @@
         }
 
         function openEditModal(id) {
-            const product = currentProducts.find(p => p.id === id);
+            const product = (window._adminProducts || currentProducts).find(p => p.id === id);
             if (!product) return;
 
             editingId = id;
-            document.getElementById('modal-title').textContent = 'Edit Product';
+            document.getElementById('modal-title').textContent = 'Edit Device';
             
             document.getElementById('form-name').value = product.name;
             document.getElementById('form-brand').value = product.brand;
             document.getElementById('form-price').value = product.price;
+            document.getElementById('form-stock').value = product.stock ?? 10;
             document.getElementById('form-image').value = product.image;
-            document.getElementById('form-desc').value = product.description;
+            document.getElementById('form-desc').value = product.description || '';
 
             const preview = document.getElementById('image-preview');
             const placeholder = document.getElementById('preview-placeholder');
             if (product.image) {
-                preview.src = product.image;
+                preview.src = getProductImageSrc(product.image);
                 preview.style.display = 'block';
                 placeholder.style.display = 'none';
             } else {
@@ -517,6 +1295,7 @@
             const overlay = document.getElementById('product-modal-overlay');
             const addBtn = document.getElementById('add-product-btn');
             const closeBtn = document.getElementById('close-modal');
+            const closeX = document.getElementById('close-modal-x');
             const form = document.getElementById('product-form');
             const urlInput = document.getElementById('form-image');
             const preview = document.getElementById('image-preview');
@@ -524,7 +1303,7 @@
             const errorBox = document.getElementById('form-error');
 
             const resetFormState = () => {
-                errorBox.classList.remove('show');
+                errorBox.style.display = 'none';
                 errorBox.textContent = '';
             };
 
@@ -551,25 +1330,20 @@
                 if (name.length < 2) return 'Product name must be at least 2 characters.';
                 if (!brand) return 'Brand is required.';
                 if (price === '' || Number.isNaN(price) || price <= 0) return 'Price must be greater than zero.';
-                if (image && !/^((https?:)?\/\/|\.\.?\/|assets\/images\/)/i.test(image)) {
-                    return 'Image path should be a URL or a path under assets/images/.';
-                }
                 return '';
             };
 
             addBtn.addEventListener('click', () => {
                 editingId = null;
                 overlay.style.display = 'flex';
-                document.getElementById('modal-title').textContent = 'Add New Product';
+                document.getElementById('modal-title').textContent = 'Add New Device';
                 form.reset();
                 resetFormState();
                 setPreview('');
             });
 
-            closeBtn.addEventListener('click', () => {
-                overlay.style.display = 'none';
-                resetFormState();
-            });
+            if (closeBtn) closeBtn.addEventListener('click', () => { overlay.style.display = 'none'; resetFormState(); });
+            if (closeX) closeX.addEventListener('click', () => { overlay.style.display = 'none'; resetFormState(); });
 
             overlay.addEventListener('click', (e) => {
                 if (e.target === overlay) {
@@ -590,25 +1364,32 @@
                 const name = normalizeName(document.getElementById('form-name').value);
                 const brand = normalizeBrand(document.getElementById('form-brand').value);
                 const price = Number(document.getElementById('form-price').value);
+                const stockVal = document.getElementById('form-stock').value;
+                const stock = stockVal === '' ? 10 : Math.max(0, Math.floor(Number(stockVal)));
                 const image = normalizeImage(urlInput.value) || 'assets/images/google_phone.jpg';
 
                 const validationError = validateForm(name, brand, price, image);
                 if (validationError) {
                     errorBox.textContent = validationError;
-                    errorBox.classList.add('show');
+                    errorBox.style.display = 'block';
                     return;
                 }
                 
+                const existing = editingId ? (window._adminProducts || currentProducts).find(p => p.id === editingId) : null;
                 const productData = {
                     name,
                     brand,
                     price,
+                    stock,
                     image,
                     description: document.getElementById('form-desc').value,
-                    specs_processor: "N/A",
-                    specs_display: "N/A",
-                    specs_camera: "N/A",
-                    specs_battery: "N/A"
+                    specs_processor: existing?.specs_processor || "N/A",
+                    specs_display: existing?.specs_display || "N/A",
+                    specs_camera: existing?.specs_camera || "N/A",
+                    specs_battery: existing?.specs_battery || "N/A",
+                    sku: existing?.sku || null,
+                    badge: existing?.badge || null,
+                    featured: existing?.featured ? 1 : 0
                 };
 
                 try {
@@ -629,15 +1410,15 @@
                         loadDashboard();
                         overlay.style.display = 'none';
                         resetFormState();
-                        showToast(editingId ? 'Product updated!' : 'Product added!');
+                        showToast(editingId ? 'Device updated!' : 'Device added!');
                     } else {
-                        errorBox.textContent = result.message || 'Could not save product.';
-                        errorBox.classList.add('show');
+                        errorBox.textContent = result.message || 'Could not save device.';
+                        errorBox.style.display = 'block';
                     }
                 } catch (err) {
                     console.error('Save product error:', err);
                     errorBox.textContent = 'Network error saving product.';
-                    errorBox.classList.add('show');
+                    errorBox.style.display = 'block';
                 }
             });
         }

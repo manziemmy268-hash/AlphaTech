@@ -391,6 +391,53 @@ app.post('/api/auth/refresh', authenticateToken, async (req, res) => {
 // true when the email was handed off successfully, false when no provider is
 // configured or the send failed. When false, the route falls back to logging
 // the link (and, outside production, returning it to the caller as devLink).
+function escapeHtmlEmail(str) {
+    return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+async function sendOrderConfirmationEmail({ email, name, orderId, total, items, shippingAddress }) {
+    const apiKey = process.env.RESEND_API_KEY;
+    const from = process.env.RESEND_FROM_EMAIL || 'AlphaTech <onboarding@resend.dev>';
+    const itemRows = (items || []).map(i => `<tr><td style="padding:8px;border-bottom:1px solid #eee">${escapeHtmlEmail(i.name)} x ${Number(i.quantity) || 1}</td><td style="padding:8px;border-bottom:1px solid #eee;text-align:right">$${(Number(i.price) * (Number(i.quantity) || 1)).toLocaleString()}</td></tr>`).join('');
+    const html = `
+        <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:600px;margin:0 auto;padding:20px;color:#1d1d1f">
+            <h2 style="color:#0071e3">Thank you for your order, ${escapeHtmlEmail(name)}!</h2>
+            <p>Your order <strong>#ALPH-${escapeHtmlEmail(orderId)}</strong> has been confirmed and is being prepared for dispatch.</p>
+            <table style="width:100%;border-collapse:collapse;margin:20px 0">
+                <thead><tr style="background:#f5f5f7"><th style="padding:8px;text-align:left">Item</th><th style="padding:8px;text-align:right">Price</th></tr></thead>
+                <tbody>${itemRows}</tbody>
+                <tfoot><tr><td style="padding:8px;font-weight:bold">Total (incl. tax & free shipping)</td><td style="padding:8px;font-weight:bold;text-align:right">$${Number(total).toLocaleString()}</td></tr></tfoot>
+            </table>
+            <p><strong>Shipping to:</strong> ${escapeHtmlEmail(shippingAddress)}</p>
+            <p style="color:#86868b;font-size:0.85rem;margin-top:30px">&copy; 2026 AlphaTech Store. All rights reserved.</p>
+        </div>
+    `;
+    if (!apiKey) {
+        console.log(`[DEV] Order confirmation email for #${orderId} to ${email} ($ ${total})`);
+        return false;
+    }
+    try {
+        await axios.post('https://api.resend.com/emails', {
+            from,
+            to: [email],
+            subject: `Order Confirmed: #ALPH-${orderId} - AlphaTech`,
+            html
+        }, {
+            headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
+            timeout: 10000,
+        });
+        return true;
+    } catch (err) {
+        console.error('[EMAIL] Failed to send order email:', err?.response?.data || err.message);
+        return false;
+    }
+}
+
 async function sendResetEmail(email, resetLink) {
     const apiKey = process.env.RESEND_API_KEY;
     if (!apiKey) return false;
@@ -887,7 +934,7 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
     }
 
     try {
-        const { error, orderId, totalAmount, success, message } = await db.transaction(async (tx) => {
+        const { error, orderId, totalAmount, success, message, cartItemsSnapshot } = await db.transaction(async (tx) => {
             const cartItems = await tx.all(
                 `SELECT ci.quantity, p.id as product_id, p.price, p.stock, p.name
                 FROM cart_items ci JOIN products p ON ci.product_id = p.id
@@ -924,10 +971,18 @@ app.post('/api/orders', authenticateToken, async (req, res) => {
             }
 
             await tx.execute("DELETE FROM cart_items WHERE user_id = $1", [req.user.id]);
-            return { success: true, orderId, totalAmount: total, message: 'Order placed!' };
+            return { success: true, orderId, totalAmount: total, message: 'Order placed!', cartItemsSnapshot: cartItems };
         });
 
         if (error) return res.status(400).json({ success: false, message: error });
+        sendOrderConfirmationEmail({
+            email: shipping_email,
+            name: shipping_name,
+            orderId,
+            total: totalAmount,
+            items: cartItemsSnapshot || [],
+            shippingAddress: `${shipping_address}, ${shipping_city}`
+        }).catch(e => console.error('Order email error:', e.message));
         res.json({ success, orderId, totalAmount, message });
     } catch (err) {
         console.error('Order placement error:', err);
